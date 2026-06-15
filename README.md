@@ -1,4 +1,4 @@
-# Beautiful Bastards Timer
+# BB Interval Timer
 
 A fast, no-nonsense interval timer for HIIT, Tabata, EMOM, and stretch sessions. One file, no accounts, no ads, works offline. Built to live on your phone's home screen.
 
