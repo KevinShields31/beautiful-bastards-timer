@@ -1,0 +1,19 @@
+{
+  "name": "Beautiful Bastards Timer",
+  "short_name": "BB Timer",
+  "description": "A fast, no-nonsense interval timer for HIIT, Tabata, EMOM, and stretch.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10131a",
+  "theme_color": "#10131a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
