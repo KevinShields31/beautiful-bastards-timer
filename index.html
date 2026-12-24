@@ -5,165 +5,186 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BB Interval Timer</title>
 <meta name="description" content="A fast, no-nonsense interval timer for HIIT, Tabata, EMOM, and stretch. Works offline, installs to your home screen.">
-<meta name="theme-color" content="#10131a">
+<meta name="theme-color" content="#0f1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BB Timer">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root{
-    --bg:#10131a;
-    --surface:#171b24;
-    --surface-2:#1e2430;
-    --line:#2a313f;
-    --text:#f1f4f9;
-    --muted:#8b94a6;
-    --go:#13a05a;
-    --flood:#10131a;
-    --flood-text:#ffffff;
+    --bg:#0f1115;
+    --surface:#181b21;
+    --surface-2:#242831;
+    --line:#2b303a;
+    --text:#f5f3ee;
+    --muted:#9aa0ab;
+    --work:#3ddb85;
+    --phase:#ffb340;
+    --ink:#0c1410;
   }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--bg)}
   body{
-    background:var(--bg);
     color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     -webkit-font-smoothing:antialiased;
     overflow:hidden;
   }
-  .digits{
-    font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-    font-variant-numeric:tabular-nums;
-    letter-spacing:-0.02em;
-  }
-  #app{height:100%;display:flex;flex-direction:column}
+  button,input{font-family:inherit;color:inherit}
+  button{touch-action:manipulation;cursor:pointer}
+  .digits,.stepper input,.total b{font-variant-numeric:tabular-nums}
+  #app{height:100%}
 
   /* ---------- SETUP ---------- */
   #setup{
-    height:100%;
-    display:flex;flex-direction:column;
+    height:100%;display:flex;flex-direction:column;
     max-width:520px;width:100%;margin:0 auto;
-    padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));
+    padding:max(18px,env(safe-area-inset-top)) 20px 0;
     overflow-y:auto;
   }
-  .brand{display:flex;align-items:baseline;gap:10px;padding:8px 0 18px}
-  .brand h1{font-size:19px;font-weight:650;letter-spacing:-0.01em}
-  .brand .tick{
-    width:11px;height:11px;border-radius:50%;
-    background:var(--go);transform:translateY(-1px);
-    box-shadow:0 0 0 4px rgba(19,160,90,.16);
-  }
-  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .brand h1{font-size:15px;font-weight:700;color:var(--muted)}
+  .summary{display:flex;align-items:flex-end;justify-content:space-between;padding:14px 0 14px}
+  .summary .total b{display:block;font-size:68px;font-weight:800;line-height:.95;letter-spacing:-.045em}
+  .summary .meta{font-size:15px;color:var(--muted);text-align:right;line-height:1.45;padding-bottom:4px}
+  .strip{display:block;width:100%;height:14px;flex:none}
+
+  .presets{display:grid;grid-template-columns:repeat(4,auto);gap:8px;margin:22px 0 12px}
   .chip{
-    background:var(--surface-2);border:1px solid var(--line);color:var(--text);
-    padding:8px 14px;border-radius:999px;font-size:13px;font-weight:550;cursor:pointer;
-    transition:border-color .15s,background .15s;
+    background:var(--surface);border:0;min-height:44px;padding:0 8px;
+    border-radius:12px;font-size:14px;font-weight:650;white-space:nowrap;
   }
-  .chip:hover{border-color:#3a4456}
-  .chip.active{border-color:var(--go);background:rgba(19,160,90,.12);color:#7ce0a8}
+  .chip.active{background:var(--text);color:var(--bg)}
 
-  .fields{display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-  .field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--surface)}
+  .fields{flex:none;background:var(--surface);border-radius:18px;padding:2px 14px 2px 16px}
+  .field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
   .field + .field{border-top:1px solid var(--line)}
-  .field .label{display:flex;flex-direction:column;gap:2px}
-  .field .label b{font-size:15px;font-weight:550}
-  .field .label span{font-size:12px;color:var(--muted)}
-  .stepper{display:flex;align-items:center;gap:0;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .field .label b{display:block;font-size:16px;font-weight:650}
+  .field .label span{font-size:13px;color:var(--muted)}
+  .stepper{display:flex;align-items:center;flex:none}
   .stepper button{
-    width:38px;height:40px;border:none;background:transparent;color:var(--text);
-    font-size:20px;cursor:pointer;line-height:1;
+    width:44px;height:44px;border:0;border-radius:12px;background:var(--surface-2);
+    font-size:22px;font-weight:500;line-height:1;
   }
-  .stepper button:hover{background:#272f3d}
-  .stepper button:active{background:#313b4c}
+  .stepper button:active{background:#343a46}
   .stepper input{
-    width:58px;height:40px;border:none;background:transparent;color:var(--text);
-    text-align:center;font-size:16px;font-weight:600;
-    font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;
-    -moz-appearance:textfield;
+    width:54px;height:44px;border:0;background:transparent;
+    text-align:center;font-size:20px;font-weight:750;border-radius:8px;
   }
-  .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 
-  .summary{display:flex;align-items:center;justify-content:space-between;padding:18px 4px 14px}
-  .summary .total{display:flex;flex-direction:column;gap:1px}
-  .summary .total span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-  .summary .total b{font-size:26px;font-weight:600}
-  .summary .meta{font-size:13px;color:var(--muted);text-align:right;line-height:1.5}
+  .sound{flex:none;background:var(--surface);border-radius:18px;padding:12px 14px 12px 16px;margin:12px 0 20px}
+  .sound-row{display:flex;align-items:center;gap:14px}
+  .sound b{font-size:16px;font-weight:650}
+  .sound p{font-size:13px;color:var(--muted);line-height:1.4;margin-top:6px}
+  .sound .test{border:0;border-radius:12px;background:var(--surface-2);height:44px;padding:0 16px;font-size:15px;font-weight:650}
+
+  /* volume slider, shared by both screens */
+  .vol{
+    -webkit-appearance:none;appearance:none;flex:1;min-width:0;height:44px;background:transparent;cursor:pointer;
+    --track:linear-gradient(to right,var(--text) var(--v,80%),#3a404c var(--v,80%));
+  }
+  .vol::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--track)}
+  .vol::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--text);border:0}
+  .vol::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
+  .vol::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--text);border:0}
 
   .start{
-    margin-top:auto;padding-top:14px;
+    position:sticky;bottom:0;margin-top:auto;
+    padding:12px 0 max(16px,env(safe-area-inset-bottom));background:var(--bg);
   }
   .start button{
-    width:100%;border:none;border-radius:14px;cursor:pointer;
-    background:var(--go);color:#031a0e;
-    font-size:18px;font-weight:700;letter-spacing:.01em;
-    padding:18px;display:flex;align-items:center;justify-content:center;gap:10px;
-    transition:filter .15s;
+    width:100%;border:0;border-radius:18px;background:var(--work);color:var(--ink);
+    font-size:20px;font-weight:800;height:62px;
   }
-  .start button:hover{filter:brightness(1.06)}
-  .start button:active{filter:brightness(.95)}
+  .start button:active{filter:brightness(.92)}
 
   /* ---------- RUN ---------- */
-  #run{position:fixed;inset:0;display:none;flex-direction:column;
-    background:var(--flood);color:var(--flood-text);
-    transition:background .45s ease;
-    padding:max(18px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));
+  #run{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);
+    padding:max(14px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));
   }
   #run.show{display:flex}
-  .run-top{display:flex;align-items:center;justify-content:space-between}
-  .phase{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.14em}
-  .counters{font-size:14px;font-weight:600;opacity:.82;text-align:right;line-height:1.4}
-  .icon-btn{
-    width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);
-    background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center;
-    transition:background .15s;
-  }
-  .icon-btn:hover{background:rgba(255,255,255,.14)}
-  .icon-btn svg{width:20px;height:20px}
+  .run-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #exitBtn{margin-left:-10px}
+  .counters{flex:1 0 auto;max-width:44vw;font-size:18px;font-weight:750;line-height:1.2}
+  .run-vol{display:flex;align-items:center;gap:8px;flex:0 1 150px;min-width:0}
+  .run-vol{gap:4px}
+  .icon-btn{width:44px;height:44px;flex:none;border:0;background:transparent;display:grid;place-items:center}
+  .icon-btn svg{width:26px;height:26px}
 
-  .dial{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
-  .ring{position:absolute;width:min(74vw,330px);height:min(74vw,330px);transform:rotate(-90deg)}
-  .ring .track{fill:none;stroke:rgba(255,255,255,.22);stroke-width:5}
-  .ring .prog{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .1s linear}
-  .count{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
-  .count .num{font-size:min(30vw,150px);font-weight:600;line-height:.9}
-  .count .next{font-size:14px;font-weight:600;opacity:.7;letter-spacing:.02em}
-  .count.warn .num{animation:pulse .9s ease-in-out infinite}
-  @keyframes pulse{50%{transform:scale(1.06)}}
+  .dial{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
+  .disc{position:relative;width:min(100cqw,100cqh,460px);aspect-ratio:1;container-type:inline-size}
+  #ring{position:absolute;inset:0;width:100%;height:100%}
+  .count{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}
+  .phase{font-size:clamp(18px,7.5cqw,32px);font-weight:800;line-height:1}
+  .count .num{font-size:48cqw;font-weight:850;line-height:1;letter-spacing:-.055em}
+  .count .num.long{font-size:32cqw;padding:.24em 0}
+  .move{font-size:clamp(24px,7.6vw,36px);font-weight:800;line-height:1.08;letter-spacing:-.025em;text-align:center;text-wrap:balance;
+    padding:10px 0 14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}
+  .move:empty{display:none}
+  .next{text-align:center;font-size:18px;font-weight:650;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .count.warn .num{animation:pulse 1s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(1.1)}45%{transform:scale(1)}}
 
-  .run-bottom{display:flex;flex-direction:column;gap:16px}
-  .remain{text-align:center;font-size:13px;font-weight:600;opacity:.8;letter-spacing:.04em;text-transform:uppercase}
-  .controls{display:flex;align-items:center;justify-content:center;gap:18px}
-  .ctl{
-    border:none;background:rgba(255,255,255,.16);color:inherit;cursor:pointer;
-    border-radius:50%;display:grid;place-items:center;transition:background .15s;
-  }
-  .ctl:hover{background:rgba(255,255,255,.26)}
-  .ctl.skip{width:58px;height:58px}
-  .ctl.skip svg{width:24px;height:24px}
-  .ctl.primary{width:84px;height:84px;background:#fff;color:#111}
-  .ctl.primary svg{width:34px;height:34px}
+  .run-bottom{display:flex;flex-direction:column;gap:12px;padding-top:14px}
+  .remain{text-align:center;font-size:17px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+  .notice{text-align:center;font-size:14px;line-height:1.35;color:#ffcf87}
+  .notice:empty{display:none}
+  .controls{display:flex;align-items:center;justify-content:center;gap:22px;padding-top:4px}
+  .ctl{border:0;background:var(--surface-2);border-radius:50%;display:grid;place-items:center}
+  .ctl:active{filter:brightness(.85)}
+  .ctl.skip{width:64px;height:64px}
+  .ctl.skip svg{width:28px;height:28px}
+  .ctl.primary{width:92px;height:92px;background:var(--text);color:var(--bg)}
+  .ctl.primary svg{width:40px;height:40px}
+
+  /* ---------- CHAT ---------- */
+  .build{flex:none;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--surface-2);font-size:16px;font-weight:700;margin-bottom:12px}
+  .plan{flex:none;background:var(--surface);border-radius:18px;padding:16px;display:none}
+  .plan h2,.card h3{font-size:20px;font-weight:800;letter-spacing:-.015em}
+  .plan .sub,.card .sub{font-size:14px;color:var(--muted);margin:2px 0 8px}
+  .steps{list-style:none}
+  .steps li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;font-size:16px;font-weight:600;border-top:1px solid var(--line)}
+  .steps li span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+  .steps li.rest{color:#8fc6ff}
+  .custom .plan{display:block}
+  .custom .fields{display:none}
+  .custom .plan + .sound{margin-top:12px}
+
+  #chat{position:fixed;left:0;right:0;top:0;height:100%;display:none;flex-direction:column;background:var(--bg)}
+  #chat.show{display:flex}
+  .chat-top{display:flex;align-items:center;gap:4px;padding:max(8px,env(safe-area-inset-top)) 10px 6px}
+  .chat-top h2{font-size:18px;font-weight:750}
+  #log{flex:1;min-height:0;overflow-y:auto;padding:10px 16px 18px;display:flex;flex-direction:column;gap:10px;max-width:560px;width:100%;margin:0 auto}
+  #log > :first-child{margin-top:auto}
+  .msg{max-width:86%;font-size:16px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}
+  .msg.me{align-self:flex-end;background:var(--surface-2);border-radius:18px;padding:10px 14px}
+  .msg.me img{display:block;max-width:150px;max-height:220px;border-radius:10px}
+  .msg.app{align-self:flex-start}
+  .card{background:var(--surface);border-radius:18px;padding:16px;width:100%}
+  .card button{width:100%;border:0;border-radius:14px;height:52px;margin-top:10px;background:var(--work);color:var(--ink);font-size:17px;font-weight:800}
+  .composer{display:flex;align-items:flex-end;gap:8px;padding:8px 12px max(12px,env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}
+  .composer textarea{flex:1;min-width:0;resize:none;border:0;border-radius:16px;background:var(--surface);color:var(--text);
+    font:500 16px/1.4 inherit;font-family:inherit;padding:13px 14px;height:48px;max-height:150px}
+  .composer textarea::placeholder{color:var(--muted)}
+  .composer button{width:48px;height:48px;flex:none;border:0;border-radius:16px;background:var(--surface-2);display:grid;place-items:center}
+  .composer button svg{width:24px;height:24px}
+  .composer #sendBtn{background:var(--work);color:var(--ink)}
+  .composer button:disabled{opacity:.45}
 
   /* ---------- DONE ---------- */
-  #done{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;gap:8px;padding:40px;background:var(--bg)}
+  #done{position:fixed;inset:0;display:none;flex-direction:column;justify-content:flex-end;
+    padding:40px 20px max(22px,env(safe-area-inset-bottom));background:var(--work);color:var(--ink)}
   #done.show{display:flex}
-  #done .kicker{font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--go)}
-  #done h2{font-size:44px;font-weight:650;letter-spacing:-0.02em}
-  #done .time{font-size:18px;color:var(--muted);margin-bottom:22px}
-  #done .actions{display:flex;gap:12px}
-  #done button{border:1px solid var(--line);background:var(--surface-2);color:var(--text);
-    padding:14px 24px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;transition:border-color .15s}
-  #done button.go{background:var(--go);border-color:var(--go);color:#031a0e}
-  #done button:hover{border-color:#3a4456}
-  #done button.go:hover{filter:brightness(1.06)}
+  #done h2{font-size:clamp(64px,21vw,110px);font-weight:850;letter-spacing:-.055em;line-height:.88;margin-bottom:18px}
+  #done .time{font-size:20px;font-weight:650;margin-bottom:34px}
+  #done .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:480px}
+  #done button{border:0;background:rgba(12,20,16,.14);color:var(--ink);height:60px;border-radius:18px;font-size:17px;font-weight:750}
+  #done button.go{background:var(--ink);color:var(--text)}
 
-  :focus-visible{outline:2.5px solid #6aa9ff;outline-offset:2px}
-  @media (prefers-reduced-motion:reduce){
-    #run{transition:none}
-    .ring .prog{transition:none}
-    .count.warn .num{animation:none}
-  }
+  :focus-visible{outline:3px solid #7cb8ff;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){.count.warn .num{animation:none}}
 </style>
 </head>
 <body>
@@ -171,7 +192,13 @@
 
   <!-- SETUP -->
   <section id="setup">
-    <div class="brand"><span class="tick"></span><h1>BB Interval Timer</h1></div>
+    <div class="brand"><h1>BB Interval Timer</h1></div>
+
+    <div class="summary">
+      <div class="total"><b id="totalTime" aria-label="Total time">0:00</b></div>
+      <div class="meta" id="summaryMeta"></div>
+    </div>
+    <canvas class="strip" id="setupStrip" aria-hidden="true"></canvas>
 
     <div class="presets" id="presets">
       <button class="chip" data-preset="tabata">Tabata</button>
@@ -180,44 +207,75 @@
       <button class="chip" data-preset="stretch">Stretch</button>
     </div>
 
+    <button class="build" id="buildBtn">Build from a screenshot or text</button>
+
     <div class="fields" id="fields"></div>
+    <div class="plan" id="plan"></div>
 
-    <div class="summary">
-      <div class="total"><span>Total time</span><b id="totalTime">0:00</b></div>
-      <div class="meta" id="summaryMeta"></div>
+    <div class="sound">
+      <div class="sound-row">
+        <b>Beeps</b>
+        <input class="vol" type="range" min="0" max="100" step="5" aria-label="Beep volume">
+        <button class="test" id="testBtn">Test</button>
+      </div>
+      <p>Test it with your music playing. On iPhone, turn silent mode off to hear beeps.</p>
     </div>
 
-    <div class="start">
-      <button id="startBtn" aria-label="Start workout">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        Start
+    <div class="start"><button id="startBtn">Start</button></div>
+  </section>
+
+  <!-- CHAT -->
+  <section id="chat">
+    <div class="chat-top">
+      <button class="icon-btn" id="chatBack" aria-label="Back to timer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
+      <h2>Build a workout</h2>
     </div>
+    <div id="log" aria-live="polite"></div>
+    <form class="composer" id="composer">
+      <input type="file" id="photo" accept="image/*" hidden>
+      <button type="button" id="photoBtn" aria-label="Add a screenshot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 3.5 2.5L16 12l4.5 4"/></svg>
+      </button>
+      <textarea id="say" rows="1" placeholder="Describe the workout" aria-label="Describe the workout"></textarea>
+      <button id="sendBtn" aria-label="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      </button>
+    </form>
   </section>
 
   <!-- RUN -->
   <section id="run" aria-live="off">
     <div class="run-top">
-      <div class="phase" id="phase" aria-live="assertive">Get Ready</div>
-      <button class="icon-btn" id="muteBtn" aria-label="Mute sound">
-        <svg id="muteIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/></svg>
+      <button class="icon-btn" id="exitBtn" aria-label="End workout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
+      <div class="counters" id="counters"></div>
+      <div class="run-vol">
+        <button class="icon-btn" id="muteBtn" aria-label="Mute sound">
+          <svg id="muteIcon" viewBox="0 0 24 24" fill="currentColor"></svg>
+        </button>
+        <input class="vol" type="range" min="0" max="100" step="5" aria-label="Beep volume">
+      </div>
     </div>
 
+    <div class="move" id="move" aria-live="assertive"></div>
     <div class="dial">
-      <svg class="ring" viewBox="0 0 300 300" aria-hidden="true">
-        <circle class="track" cx="150" cy="150" r="135"/>
-        <circle class="prog" id="ringProg" cx="150" cy="150" r="135"/>
-      </svg>
-      <div class="count" id="count">
-        <div class="num digits" id="num">00</div>
-        <div class="next" id="next"></div>
+      <div class="disc">
+        <canvas id="ring" aria-hidden="true"></canvas>
+        <div class="count" id="count">
+          <div class="phase" id="phase" aria-live="assertive">Get Ready</div>
+          <div class="num digits" id="num">00</div>
+        </div>
       </div>
     </div>
 
     <div class="run-bottom">
-      <div class="counters" id="counters" style="text-align:center"></div>
+      <div class="notice" id="notice" role="status"></div>
+      <div class="next" id="next"></div>
       <div class="remain" id="remain"></div>
+      <canvas class="strip" id="runStrip" aria-hidden="true"></canvas>
       <div class="controls">
         <button class="ctl skip" id="prevBtn" aria-label="Previous interval">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
@@ -234,7 +292,6 @@
 
   <!-- DONE -->
   <section id="done">
-    <div class="kicker">Complete</div>
     <h2>Nice work</h2>
     <div class="time" id="doneTime"></div>
     <div class="actions">
@@ -245,6 +302,7 @@
 
 </div>
 
+<script src="parser.js"></script>
 <script>
 (()=>{
   "use strict";
@@ -266,11 +324,11 @@
     stretch: {prepare:5,  work:30, rest:5,  rounds:10, sets:1, setrest:30, cooldown:0},
   };
   const PHASE = {
-    prepare: {label:"Get Ready", color:"#d98a26"},
-    work:    {label:"Work",      color:"#0f9d54"},
-    rest:    {label:"Rest",      color:"#2f7fd6"},
-    setrest: {label:"Set Rest",  color:"#5256c8"},
-    cooldown:{label:"Cooldown",  color:"#2f8f93"},
+    prepare: {label:"Get Ready", color:"#ffb340"},
+    work:    {label:"Work",      color:"#3ddb85"},
+    rest:    {label:"Rest",      color:"#62b0ff"},
+    setrest: {label:"Set Rest",  color:"#b3a4ff"},
+    cooldown:{label:"Cooldown",  color:"#5fd6cf"},
   };
 
   const cfg = {};
@@ -303,6 +361,7 @@
   function clearActiveChip(){document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));}
   document.querySelectorAll(".chip").forEach(chip=>{
     chip.onclick=()=>{
+      setCustom(null);
       const p=PRESETS[chip.dataset.preset];
       Object.keys(p).forEach(k=>{cfg[k]=p[k]; if(inputs[k])inputs[k].value=p[k];});
       clearActiveChip(); chip.classList.add("active"); refreshSummary();
@@ -310,7 +369,9 @@
   });
 
   // ---------- schedule ----------
+  let custom=null; // workout made in the chat, or null when using the steppers
   function buildSchedule(c){
+    if(custom) return [{type:"prepare",dur:10},...WorkoutParser.expand(custom)];
     const s=[];
     const add=(type,dur,round,set)=>{ if(dur>0) s.push({type,dur,round,set}); };
     add("prepare",c.prepare);
@@ -327,50 +388,285 @@
   function totalOf(sched){return sched.reduce((a,b)=>a+b.dur,0);}
   function fmt(t){t=Math.max(0,Math.round(t));const m=Math.floor(t/60),s=t%60;return m+":"+String(s).padStart(2,"0");}
 
+  // ---------- drawing ----------
+  // Canvas, fully repainted each frame. The old SVG ring used a CSS transition that was
+  // restarted every frame, so on iPhone it fell behind the number.
+  function fitCanvas(cv){
+    const w=cv.clientWidth, h=cv.clientHeight, d=Math.min(window.devicePixelRatio||1,3);
+    if(!w||!h) return null;
+    const pw=Math.round(w*d), ph=Math.round(h*d);
+    if(cv.width!==pw||cv.height!==ph){ cv.width=pw; cv.height=ph; }
+    const x=cv.getContext("2d"); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h);
+    return {x,w,h};
+  }
+  function drawRing(frac,color){
+    const c=fitCanvas($("ring")); if(!c) return;
+    const {x,w}=c, m=w/2, lw=w*0.036, r=m-lw/2;
+    x.fillStyle=color; x.beginPath(); x.arc(m,m,m-lw*2,0,Math.PI*2); x.fill();
+    x.lineWidth=lw; x.lineCap="round";
+    x.strokeStyle="#242831"; x.beginPath(); x.arc(m,m,r,0,Math.PI*2); x.stroke();
+    if(frac>0){ x.strokeStyle=color; x.beginPath(); x.arc(m,m,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,frac)); x.stroke(); }
+  }
+  // The whole workout to scale; time already done is dimmed.
+  function drawStrip(cv,sched,t){
+    const c=fitCanvas(cv); if(!c) return;
+    const {x,w,h}=c, total=totalOf(sched), gap=w/sched.length>7?2:0;
+    let at=0;
+    sched.forEach(s=>{
+      const a=at/total*w, b=(at+s.dur)/total*w-gap, p=Math.min(b,Math.max(a,t/total*w));
+      x.fillStyle=PHASE[s.type].color;
+      x.globalAlpha=.22; x.fillRect(a,0,p-a,h);
+      x.globalAlpha=1;   x.fillRect(p,0,b-p,h);
+      at+=s.dur;
+    });
+  }
+
   function refreshSummary(){
     const sched=buildSchedule(cfg);
+    drawStrip($("setupStrip"),sched,0);
     totalEl.textContent=fmt(totalOf(sched));
+    if(custom){ metaEl.textContent=describe(custom); return; }
     const setTxt=cfg.sets>1?`${cfg.sets} sets of ${cfg.rounds}`:`${cfg.rounds} rounds`;
     metaEl.innerHTML=`${setTxt}<br>${cfg.work}s work / ${cfg.rest}s rest`;
   }
 
   // ---------- audio ----------
-  let actx=null, muted=false;
-  function audioReady(){
-    if(!actx){ try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){actx=null;} }
-    if(actx && actx.state==="suspended") actx.resume();
-  }
-  function beep(freq,dur,when=0,vol=0.5,type="sine"){
-    if(!actx||muted) return;
-    const t=actx.currentTime+when;
-    const o=actx.createOscillator(), g=actx.createGain();
-    o.type=type; o.frequency.value=freq;
-    g.gain.setValueAtTime(0,t);
-    g.gain.linearRampToValueAtTime(vol,t+0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+0.02);
-  }
-  const cueTick =()=>beep(1180,0.09,0,0.45,"square");
-  const cueStart=type=>{
-    if(type==="work") beep(880,0.22,0,0.55,"sine");
-    else if(type==="prepare") beep(500,0.2,0,0.45,"sine");
-    else beep(560,0.24,0,0.45,"sine"); // rest / setrest / cooldown
+  const store={
+    get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+    set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
   };
-  const cueDone =()=>{ [660,880,1175].forEach((f,i)=>beep(f,0.28,i*0.18,0.5,"sine")); };
+  let actx=null, master=null, muted=false;
+  const saved=parseInt(store.get("bb-volume"),10);
+  let volume=saved>=0&&saved<=100?saved:80;
+  const level=()=>muted?0:Math.pow(volume/100,1.6);
+
+  // Ask to play on top of music instead of taking over from it.
+  try{ if(navigator.audioSession) navigator.audioSession.type="transient"; }catch(e){}
+
+  function audioReady(){
+    if(!actx){
+      try{
+        actx=new (window.AudioContext||window.webkitAudioContext)();
+        master=buildOutput(actx); master.gain.value=level();
+      }catch(e){ actx=null; }
+    }
+    // iPhones also report "interrupted" (after a call, a lock, another app)
+    if(actx&&actx.state!=="running") return actx.resume().catch(()=>{});
+    return Promise.resolve();
+  }
+  // Soft clip thickens the tone so it cuts through music; volume comes after it.
+  function buildOutput(ctx){
+    const shape=ctx.createWaveShaper(), out=ctx.createGain(), curve=new Float32Array(1025);
+    for(let i=0;i<1025;i++) curve[i]=Math.tanh((i/512-1)*2.2)/Math.tanh(2.2);
+    shape.curve=curve; shape.connect(out); out.connect(ctx.destination);
+    out.input=shape; return out;
+  }
+  function tone(ctx,out,freq,dur,when){
+    const t=ctx.currentTime+when, g=ctx.createGain();
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(1,t+0.006);
+    g.gain.setValueAtTime(1,t+dur*0.7);
+    g.gain.linearRampToValueAtTime(0,t+dur);
+    g.connect(out.input);
+    [[1,"square",.55],[2,"triangle",.45]].forEach(([m,type,v])=>{
+      const o=ctx.createOscillator(), og=ctx.createGain();
+      o.type=type; o.frequency.value=freq*m; og.gain.value=v;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t+dur+0.02);
+    });
+  }
+  // [frequency, length, delay]
+  const CUES={
+    tick: [[1500,.12,0]],   // 3-2-1: short
+    work: [[2100,.9,0]],    // switch: long, high for work
+    easy: [[1050,.9,0]],    // switch: long, low for rest
+    done: [[1050,.18,0],[1400,.18,.22],[2100,.7,.44]]
+  };
+  function cue(name){
+    if(muted||!volume) return;
+    const asked=Date.now();
+    audioReady().then(()=>{
+      if(!actx||actx.state!=="running"||Date.now()-asked>400) return; // never play a late beep
+      CUES[name].forEach(c=>tone(actx,master,...c));
+    });
+  }
+  const cueStart=type=>cue(type==="work"?"work":"easy");
+
+  const ICON_ON='<path d="M3 9.5v5h4l5 4.5V5L7 9.5H3z"/><path d="M15 9a4.2 4.2 0 010 6M17.6 6.4a8 8 0 010 11.2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  const ICON_OFF='<path d="M3 9.5v5h4l5 4.5V5L7 9.5H3z"/><path d="M16 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  const sliders=[...document.querySelectorAll(".vol")];
+  function syncVolume(){
+    const silent=muted||!volume, shown=muted?0:volume;
+    sliders.forEach(s=>{ s.value=shown; s.style.setProperty("--v",shown+"%"); });
+    $("muteIcon").innerHTML=silent?ICON_OFF:ICON_ON;
+    $("muteBtn").setAttribute("aria-label",silent?"Unmute sound":"Mute sound");
+    if(master) master.gain.value=level();
+  }
+  sliders.forEach(s=>{
+    s.oninput=()=>{ volume=+s.value; muted=false; store.set("bb-volume",volume); syncVolume(); };
+    s.onchange=()=>cue("tick");
+  });
+  $("testBtn").onclick=()=>{ if(muted||!volume){ muted=false; volume=volume||80; store.set("bb-volume",volume); syncVolume(); } cue("work"); };
 
   // ---------- wake lock ----------
-  let wakeLock=null;
-  async function lockScreen(){ try{ if("wakeLock" in navigator) wakeLock=await navigator.wakeLock.request("screen"); }catch(e){} }
-  function unlockScreen(){ try{ wakeLock&&wakeLock.release(); }catch(e){} wakeLock=null; }
-  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&state.running) lockScreen(); });
+  let wakeLock=null, wakePending=false;
+  async function lockScreen(){
+    if(wakeLock||wakePending||document.visibilityState!=="visible") return;
+    wakePending=true;
+    let ok=false;
+    try{
+      if("wakeLock" in navigator){
+        const l=await navigator.wakeLock.request("screen");
+        l.addEventListener("release",()=>{ if(wakeLock===l) wakeLock=null; });
+        wakeLock=l; ok=true;
+      }
+    }catch(e){}
+    wakePending=false;
+    if(!state.running) unlockScreen();
+    $("notice").textContent=ok||!state.running?"":"Phone may lock. Set Auto-Lock to Never.";
+  }
+  function unlockScreen(){ const l=wakeLock; wakeLock=null; if(l) l.release().catch(()=>{}); }
+  function wakeUp(){
+    if(document.visibilityState!=="visible"||!state.running) return;
+    audioReady(); lockScreen(); tick();
+  }
+  document.addEventListener("visibilitychange",wakeUp);
+  window.addEventListener("pageshow",wakeUp);
+  document.addEventListener("pointerup",()=>{ if(state.running){ audioReady(); lockScreen(); } });
+
+  // ---------- chat ----------
+  const el=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
+  function describe(w){
+    const list=WorkoutParser.expand(w), r=list.length?list[list.length-1].round:0;
+    return r>1?r+" rounds":"1 round";
+  }
+  function stepList(w){
+    const ul=el("ul","steps");
+    const add=(cls,a,b)=>{ const li=el("li",cls); li.append(el("span","",a),el("span","",b)); ul.append(li); };
+    w.steps.forEach(s=>add(s.type,s.name,span(s.dur)));
+    if(w.between&&w.rounds>1) add("rest","Rest between rounds",span(w.between));
+    return ul;
+  }
+  function setCustom(w){
+    custom=w; setupEl.classList.toggle("custom",!!w);
+    const box=$("plan"); box.replaceChildren();
+    if(w){ clearActiveChip(); box.append(el("h2","",w.title),el("div","sub",describe(w)),stepList(w)); }
+    store.set("bb-custom",w?JSON.stringify(w):"");
+  }
+
+  let log=[]; // {who:"me"|"app", text} or {workout}
+  try{ log=JSON.parse(store.get("bb-chat"))||[]; }catch(e){}
+  const HELLO="Send a screenshot of your workout, or type it out. For example:\n\n16 min EMOM\nMin 1: 10 bench press\nMin 2: 10 pull-ups";
+  function bubble(m){
+    if(m.workout){
+      const w=m.workout, c=el("div","card"), b=el("button","","Use this workout");
+      c.append(el("h3","",w.title),el("div","sub",describe(w)+", "+fmt(totalOf(WorkoutParser.expand(w)))+" total"),stepList(w),b);
+      b.onclick=()=>{ setCustom(w); closeChat(); };
+      return c;
+    }
+    const d=el("div","msg "+(m.who==="me"?"me":"app"),m.text);
+    if(m.img){ const i=el("img"); i.src=m.img; i.alt="Workout screenshot"; d.textContent=""; d.append(i); }
+    return d;
+  }
+  function say(m){
+    log.push(m); const node=bubble(m); $("log").append(node); node.scrollIntoView({block:"end"});
+    store.set("bb-chat",JSON.stringify(log.slice(-30).map(({img,...x})=>img?{...x,text:"Screenshot"}:x)));
+    return node;
+  }
+  function openChat(){
+    const box=$("log"); box.replaceChildren(bubble({who:"app",text:HELLO}),...log.map(bubble));
+    $("chat").classList.add("show"); setupEl.style.display="none"; fitChat(); box.scrollTop=box.scrollHeight;
+  }
+  function closeChat(){ $("say").blur(); $("chat").classList.remove("show"); setupEl.style.display="flex"; setupEl.scrollTop=0; refreshSummary(); }
+  // keep the message box above the phone keyboard
+  function fitChat(){
+    const v=window.visualViewport; if(!v||!$("chat").classList.contains("show")) return;
+    $("chat").style.height=v.height+"px"; $("chat").style.top=v.offsetTop+"px";
+    $("log").scrollTop=$("log").scrollHeight;
+  }
+  if(window.visualViewport){ visualViewport.addEventListener("resize",fitChat); visualViewport.addEventListener("scroll",fitChat); }
+
+  function answer(text,fromPhoto){
+    const {workouts,untimed}=WorkoutParser.parse(text,fromPhoto);
+    const last=[...log].reverse().find(m=>m.workout);
+    if(!fromPhoto&&last&&!/\n/.test(text)&&!/emom|tabata|amrap|for time|:\s*[a-z]/i.test(text)){
+      const w=WorkoutParser.tweak(last.workout,text);
+      if(w){ say({who:"app",text:"Updated."}); say({workout:w}); return; }
+    }
+    if(!workouts.length){
+      say({who:"app",text:untimed.length?`"${untimed[0]}" has no times in it, so there's nothing to count down. Tell me the seconds of work and rest, or the total minutes.`
+        :fromPhoto?"I couldn't find a timed workout in that screenshot. Try cropping to the instructions, or type them here."
+        :"I couldn't work out the timing. Try something like \"40 sec work, 20 sec rest, 5 rounds: squats, push-ups, rows\"."});
+      return;
+    }
+    const notes=[workouts.length>1?`I found ${workouts.length} timed parts. Pick one to start.`:"Here's what I built. Check it against the original.",...workouts.map(w=>w.note)];
+    if(untimed.length) notes.push(`I left out "${untimed.join('", "')}" because it isn't timed.`);
+    say({who:"app",text:notes.filter(Boolean).join(" ")});
+    workouts.forEach(w=>say({workout:w}));
+  }
+
+  // Reading screenshots happens on the phone; the picture is never uploaded.
+  let reader=null;
+  function getReader(){
+    if(!reader){
+      reader=(async()=>{
+        if(!window.Tesseract) await new Promise((ok,no)=>{ const s=el("script"); s.src="ocr/tesseract.min.js"; s.onload=ok; s.onerror=no; document.head.append(s); });
+        const dir=new URL("ocr/",location.href).href;
+        return Tesseract.createWorker("eng",1,{workerPath:dir+"worker.min.js",corePath:dir,langPath:dir,workerBlobURL:false});
+      })();
+      reader.catch(()=>{ reader=null; });
+    }
+    return reader;
+  }
+  let busy=false;
+  async function readPhoto(file){
+    if(busy||!file) return;
+    busy=true; $("photoBtn").disabled=true;
+    const url=URL.createObjectURL(file); say({who:"me",img:url});
+    const wait=el("div","msg app","Reading your screenshot. The first one takes longer."); $("log").append(wait); wait.scrollIntoView({block:"end"});
+    try{
+      const img=new Image(); img.src=url; await img.decode();
+      const k=Math.min(1,1400/img.naturalWidth,4000/img.naturalHeight), cv=el("canvas");
+      cv.width=Math.round(img.naturalWidth*k); cv.height=Math.round(img.naturalHeight*k);
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      const r=await (await getReader()).recognize(cv);
+      wait.remove(); answer(r.data.text,true);
+    }catch(e){
+      wait.remove(); say({who:"app",text:"I couldn't read that picture. Check your connection and try again, or type the workout here."});
+    }
+    busy=false; $("photoBtn").disabled=false;
+  }
+
+  $("buildBtn").onclick=openChat;
+  $("chatBack").onclick=closeChat;
+  $("photoBtn").onclick=()=>$("photo").click();
+  $("photo").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; readPhoto(f); };
+  $("say").oninput=()=>{ const t=$("say"); t.style.height="48px"; t.style.height=Math.min(150,t.scrollHeight)+"px"; };
+  $("say").onpaste=e=>{ const f=[...e.clipboardData.files].find(x=>x.type.startsWith("image/")); if(f){ e.preventDefault(); readPhoto(f); } };
+  $("composer").onsubmit=e=>{
+    e.preventDefault(); const t=$("say").value.trim(); if(!t) return;
+    $("say").value=""; $("say").oninput(); say({who:"me",text:t}); answer(t,false);
+  };
 
   // ---------- engine ----------
-  const state={sched:[],bounds:[],total:0,baseElapsed:0,segStart:0,running:false,raf:0,prevIdx:-1,prevCeil:Infinity};
-  const ringProg=$("ringProg"), R=135, C=2*Math.PI*R;
-  ringProg.style.strokeDasharray=C;
+  const state={sched:[],bounds:[],total:0,baseElapsed:0,segStart:0,running:false,raf:0,timer:0,prevIdx:-1,prevCeil:Infinity};
 
-  function elapsed(){ return state.running ? state.baseElapsed+(performance.now()-state.segStart)/1000 : state.baseElapsed; }
+  // Wall clock, in seconds. performance.now() stops while an iPhone is asleep, which left the
+  // workout behind real time. Backward clock changes are ignored.
+  let lastWall=Date.now(), clockMs=0;
+  function clock(){ const n=Date.now(); if(n>lastWall) clockMs+=n-lastWall; lastWall=n; return clockMs/1000; }
+
+  function elapsed(){ return state.running ? state.baseElapsed+clock()-state.segStart : state.baseElapsed; }
   function idxAt(t){ for(let i=0;i<state.bounds.length;i++) if(t<state.bounds[i]) return i; return state.bounds.length-1; }
+
+  // Frames drive the display; the interval keeps things moving if the browser throttles frames.
+  function run(){
+    halt();
+    state.segStart=clock(); state.running=true;
+    state.timer=setInterval(tick,200);
+    const frame=()=>{ if(!state.running) return; state.raf=requestAnimationFrame(frame); tick(); };
+    frame();
+  }
+  function halt(){ cancelAnimationFrame(state.raf); clearInterval(state.timer); state.running=false; }
 
   function startWorkout(){
     audioReady();
@@ -379,64 +675,61 @@
     state.bounds=[]; let acc=0;
     state.sched.forEach(seg=>{acc+=seg.dur; state.bounds.push(acc);});
     state.total=acc;
-    state.baseElapsed=0; state.segStart=performance.now(); state.running=true;
-    state.prevIdx=-1; state.prevCeil=Infinity;
+    state.baseElapsed=0; state.prevIdx=-1; state.prevCeil=Infinity;
     setupEl.style.display="none"; doneEl.classList.remove("show");
     runEl.classList.add("show"); setPlayIcon(true);
-    lockScreen(); loop();
+    run(); lockScreen();
   }
 
-  function loop(){
+  function tick(){
+    if(!state.running) return;
     const t=elapsed();
     if(t>=state.total){ finish(); return; }
-    const idx=idxAt(t);
-    const seg=state.sched[idx];
-    const start=idx>0?state.bounds[idx-1]:0;
+    render(t,true);
+  }
+
+  function render(t,sound){
+    const idx=idxAt(t), seg=state.sched[idx];
     const segRemain=state.bounds[idx]-t;
-    const segDur=seg.dur;
-    const ceil=Math.ceil(segRemain-1e-4);
+    const ceil=Math.max(0,Math.ceil(segRemain-1e-4));
 
     // interval transition
     if(idx!==state.prevIdx){
-      paintPhase(seg.type);
       $("phase").textContent=PHASE[seg.type].label;
       $("next").textContent=nextLabel(idx);
-      $("counters").innerHTML=counterText(seg);
-      if(state.prevIdx!==-1) cueStart(seg.type);
+      $("move").textContent=custom?(seg.type==="prepare"?custom.title:seg.name):"";
+      $("counters").textContent=counterText(seg);
+      if(sound&&state.prevIdx!==-1) cueStart(seg.type);
       state.prevIdx=idx; state.prevCeil=Infinity;
     }
     // countdown ticks 3-2-1
     if(ceil<state.prevCeil){
-      if(ceil>=1&&ceil<=3){ cueTick(); }
+      if(sound&&ceil>=1&&ceil<=3) cue("tick");
       state.prevCeil=ceil;
     }
 
-    $("num").textContent = segRemain>=60 ? fmt(segRemain) : String(Math.max(0,ceil));
+    // number, ring and strip all come from the same t, so they cannot disagree
+    $("num").textContent = ceil>=60 ? fmt(ceil) : String(ceil);
+    $("num").classList.toggle("long",ceil>=60);
     $("count").classList.toggle("warn", state.running && ceil<=3 && ceil>=1);
-    const frac=segDur>0?Math.max(0,segRemain/segDur):0;
-    ringProg.style.strokeDashoffset=C*(1-frac);
-    $("remain").textContent="Total left "+fmt(state.total-t);
-
-    state.raf=requestAnimationFrame(loop);
+    drawRing(segRemain/seg.dur,PHASE[seg.type].color);
+    drawStrip($("runStrip"),state.sched,t);
+    $("remain").textContent=fmt(Math.ceil(state.total-t-1e-4))+" left";
   }
 
   function nextLabel(idx){
     const nx=state.sched[idx+1];
-    if(!nx) return "Last interval";
-    return "Next \u00b7 "+PHASE[nx.type].label+" "+nx.dur+"s";
+    if(!nx) return "Last one";
+    return "Next: "+(nx.type==="work"&&nx.name||PHASE[nx.type].label+" "+span(nx.dur));
   }
+  function span(d){ return d<60?d+"s":d%60?fmt(d):d/60+" min"; }
   function counterText(seg){
+    if(custom) return seg.round?`Round\u00a0${seg.round}/${state.sched[state.sched.length-1].round}`:"";
     let out="";
-    if(seg.round) out+=`Round ${seg.round} / ${cfg.rounds}`;
-    if(cfg.sets>1){ const sv=seg.set||"\u2013"; out+=(out?" \u00b7 ":"")+`Set ${sv} / ${cfg.sets}`; }
+    if(seg.round) out+=`Round\u00a0${seg.round}/${cfg.rounds}`;
+    if(cfg.sets>1&&seg.set) out+=(out?", ":"")+`Set\u00a0${seg.set}/${cfg.sets}`;
     return out;
   }
-  function paintPhase(type){
-    const col=PHASE[type].color;
-    runEl.style.setProperty("--flood",col);
-    runEl.style.background=col;
-  }
-
   // ---------- controls ----------
   function setPlayIcon(playing){
     $("playIcon").innerHTML = playing
@@ -446,16 +739,14 @@
   }
   function pause(){
     if(!state.running) return;
-    state.baseElapsed=elapsed(); state.running=false;
-    cancelAnimationFrame(state.raf);
+    state.baseElapsed=elapsed(); halt();
     setPlayIcon(false); $("count").classList.remove("warn");
     unlockScreen();
   }
   function resume(){
     if(state.running) return;
     audioReady();
-    state.segStart=performance.now(); state.running=true;
-    setPlayIcon(true); lockScreen(); loop();
+    setPlayIcon(true); run(); lockScreen();
   }
   function togglePlay(){ state.running?pause():resume(); }
   function next(){
@@ -473,26 +764,22 @@
   }
   function setSegment(i){
     const start=i>0?state.bounds[i-1]:0;
-    state.baseElapsed=start; state.segStart=performance.now();
-    state.prevIdx=-1; state.prevCeil=Infinity;
-    cancelAnimationFrame(state.raf);
-    if(state.running) loop();
-    else { // paused: render one frame without advancing
-      state.running=true; loop(); state.running=false; cancelAnimationFrame(state.raf);
-      state.baseElapsed=start; setPlayIcon(false);
-    }
+    const wasRunning=state.running;
+    halt();
+    state.baseElapsed=start; state.prevIdx=-1; state.prevCeil=Infinity;
+    if(wasRunning) run(); else render(start,false);
   }
   function finish(){
-    cancelAnimationFrame(state.raf); state.running=false; unlockScreen();
-    cueDone();
+    halt(); unlockScreen(); $("notice").textContent="";
+    cue("done");
     runEl.classList.remove("show");
-    $("doneTime").textContent="Total "+fmt(state.total);
+    $("doneTime").textContent=fmt(state.total)+" done";
     doneEl.classList.add("show");
   }
   function backToSetup(){
-    cancelAnimationFrame(state.raf); state.running=false; unlockScreen();
+    halt(); unlockScreen(); $("notice").textContent="";
     runEl.classList.remove("show"); doneEl.classList.remove("show");
-    setupEl.style.display="flex";
+    setupEl.style.display="flex"; refreshSummary();
   }
 
   // ---------- wire ----------
@@ -502,15 +789,20 @@
   $("prevBtn").onclick=prev;
   $("restartBtn").onclick=startWorkout;
   $("editBtn").onclick=backToSetup;
+  $("exitBtn").onclick=backToSetup;
   $("muteBtn").onclick=()=>{
-    muted=!muted;
-    $("muteIcon").innerHTML = muted
-      ? '<path d="M3 10v4h4l5 5V5L7 10H3z"/><path d="M16 9l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'
-      : '<path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/>';
-    $("muteBtn").setAttribute("aria-label", muted?"Unmute sound":"Mute sound");
+    if(muted||!volume){ muted=false; volume=volume||80; } else muted=true;
+    syncVolume(); cue("tick");
   };
 
+  window.addEventListener("resize",()=>{
+    if(runEl.classList.contains("show")){ if(!state.running) render(state.baseElapsed,false); }
+    else refreshSummary();
+  });
+
   document.addEventListener("keydown",e=>{
+    if(e.target.matches("input,button")&&!(e.code==="Space"&&e.target.id==="playBtn")&&!e.key.startsWith("Arrow")&&e.key.toLowerCase()!=="r") return;
+    if(e.target.matches("input,textarea")||$("chat").classList.contains("show")) return;
     if(setupEl.style.display!=="none" && !runEl.classList.contains("show")) {
       if(e.code==="Enter"){ startWorkout(); } return;
     }
@@ -521,8 +813,14 @@
     else if(e.key.toLowerCase()==="r"){ startWorkout(); }
   });
 
+  // offline support for the installed app
+  if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+
   // init
+  syncVolume();
+  let last=null; try{ last=JSON.parse(store.get("bb-custom")); }catch(e){}
   document.querySelector('.chip[data-preset="tabata"]').click();
+  if(last&&last.steps&&last.steps.length){ setCustom(last); refreshSummary(); }
 })();
 </script>
 </body>
